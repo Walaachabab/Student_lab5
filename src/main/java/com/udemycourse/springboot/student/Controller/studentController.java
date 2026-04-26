@@ -1,6 +1,7 @@
 package com.udemycourse.springboot.student.Controller;
 
 
+import com.udemycourse.springboot.student.ApiResponse.ApiResponse;
 import com.udemycourse.springboot.student.Model.Student;
 import org.springframework.web.bind.annotation.*;
 
@@ -21,61 +22,64 @@ public class studentController {
     //2 endpoint post:
 
     @PostMapping("/add")
-    public String addStudent(@RequestBody Student student) {
+    public ApiResponse addStudent(@RequestBody Student student) {
         students.add(student);
-        return "Student added successfully";
+        return new ApiResponse("Student added successfully");
     }
 
 // 3 endpoint put:
     @PutMapping("/update/{index}")
-    public String updateStudent(@PathVariable int index , @RequestBody Student student){
+    public ApiResponse updateStudent(@PathVariable int index , @RequestBody Student student){
        students.set(index, student);
-       return "Student updated successfully";
+       return new ApiResponse("Student updated successfully");
     }
 
  // 4 endpoint delete
     @DeleteMapping("/delete/{index}")
-    public String deleteStudent(@PathVariable int index){
+    public ApiResponse deleteStudent(@PathVariable int index){
     students.remove(index);
-    return "Student deleted successfully";
+    return new ApiResponse("Student deleted successfully");
     }
 
 
 // 5 classifyStudent endpoint
 
     @GetMapping("/classify/{index}")
-    public String classifyStudent(@PathVariable int index){
+    public ApiResponse classifyStudent(@PathVariable int index){
         double gpa = students.get(index).getGpa();
         if (gpa >= 4.5) {
-            return "Honors Category: Excellent";
+            return new ApiResponse("Honors Category: Excellent");
         } else if (gpa >= 3.75) {
-            return "Honors Category: Very Good";
+            return new ApiResponse("Honors Category: Very Good");
         } else if (gpa >= 2.75) {
-            return "Honors Category: Good";
+            return new ApiResponse("Honors Category: Good");
         } else {
-            return "Honors Category: Pass";
+            return new ApiResponse("Honors Category: Pass");
         }
     }
 
     // 5 AverageStudents endpoint
 @GetMapping("/above-average")
 public ArrayList<Student> getAboveAverageStudents() {
+    ArrayList<Student> result = new ArrayList<>();
+    if (students.isEmpty()) {
+        return result;
+    }
     double sum = 0;
+
     for (Student s : students) {
         sum = sum + s.getGpa();
     }
+
     double avg = sum / students.size();
 
-    ArrayList<Student> result = new ArrayList<>();
     for (Student s : students) {
         if (s.getGpa() > avg) {
             result.add(s);
         }
     }
-
     return result;
 }
-
 
 
 
